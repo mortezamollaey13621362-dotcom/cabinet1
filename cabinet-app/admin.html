@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>مدیریت قیمت‌ها | پنل صاحب کار</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Vazirmatn", system-ui, sans-serif;
+      background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 18px 14px 48px;
+    }
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    header p {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+    }
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #fbbf24;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .field {
+      margin-bottom: 11px;
+    }
+    .field:last-child { margin-bottom: 0; }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 23, 42, 0.7);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus {
+      border-color: #38bdf8;
+    }
+    .ltr {
+      direction: ltr;
+      text-align: left;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .price-row {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 9px;
+      padding-bottom: 9px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+    }
+    .price-row:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .price-name {
+      font-size: 0.85rem;
+      color: #f1f5f9;
+      font-weight: 600;
+    }
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .btn:active {
+      transform: translateY(2px);
+    }
+    .btn-save {
+      background: linear-gradient(180deg, #22c55e, #16a34a);
+      color: #fff;
+      box-shadow: 0 5px 0 #15803d, 0 12px 24px rgba(22, 163, 74, 0.35);
+      margin-top: 6px;
+    }
+    .btn-save:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: #fff;
+      box-shadow: 0 4px 0 #0369a1;
+      padding: 10px;
+      font-size: 0.86rem;
+      margin-top: 8px;
+    }
+    details summary {
+      cursor: pointer;
+      list-style: none;
+      font-weight: 700;
+      color: #38bdf8;
+      font-size: 0.92rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details[open] summary {
+      margin-bottom: 12px;
+    }
+    .status {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 0.86rem;
+      line-height: 1.7;
+      display: none;
+    }
+    .status.show { display: block; }
+    .status.ok {
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      color: #bbf7d0;
+    }
+    .status.err {
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fecaca;
+    }
+    .status.info {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #bae6fd;
+    }
+    .hint {
+      font-size: 0.76rem;
+      color: #94a3b8;
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⚙️ پنل مدیریت قیمت‌ها</h1>
+      <p>قیمت‌ها را تغییر دهید و دکمه ذخیره را بزنید تا سایت آپدیت شود</p>
+    </header>
+
+    <!-- تنظیمات اتصال به گیت‌هاب (فقط یک بار وارد می‌شود) -->
+    <div class="card">
+      <details id="ghDetails">
+        <summary>
+          <span>🔐 تنظیمات اتصال به گیت‌هاب (فقط بار اول)</span>
+          <span id="ghBadge" style="font-size:0.78rem; color:#fbbf24;">نیاز به تنظیم</span>
+        </summary>
+        <div class="grid-2">
+          <div class="field">
+            <label for="ghOwner">نام کاربری گیت‌هاب</label>
+            <input type="text" id="ghOwner" class="ltr" placeholder="username" />
+          </div>
+          <div class="field">
+            <label for="ghRepo">نام ریپازیتوری</label>
+            <input type="text" id="ghRepo" class="ltr" placeholder="cabinet-calc" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="ghBranch">شاخه (Branch)</label>
+            <input type="text" id="ghBranch" class="ltr" value="main" />
+          </div>
+          <div class="field">
+            <label for="ghPath">مسیر فایل قیمت</label>
+            <input type="text" id="ghPath" class="ltr" value="prices.json" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="ghToken">توکن گیت‌هاب (Fine-grained Token)</label>
+          <input type="password" id="ghToken" class="ltr" placeholder="github_pat_..." />
+          <div class="hint">این رمز فقط روی گوشی خودتان ذخیره می‌شود و برای ذخیره تغییرات در گیت‌هاب لازم است.</div>
+        </div>
+        <button type="button" class="btn btn-secondary" id="loadFromGhBtn">بارگذاری قیمت‌های فعلی از گیت‌هاب</button>
+      </details>
+    </div>
+
+    <!-- اطلاعات کارگاه و پیام‌رسان‌ها -->
+    <div class="card">
+      <div class="card-title">🏪 اطلاعات کارگاه و پیام‌رسان‌ها</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="brandName">نام کارگاه / برند</label>
+          <input type="text" id="brandName" />
+        </div>
+        <div class="field">
+          <label for="prepaymentPercent">درصد پیش‌پرداخت (%)</label>
+          <input type="number" id="prepaymentPercent" min="0" max="100" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="whatsappNumber">شماره واتساپ (با 98 و بدون صفر)</label>
+        <input type="text" id="whatsappNumber" class="ltr" placeholder="989159350051" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="telegram">شماره یا آیدی تلگرام</label>
+          <input type="text" id="telegram" class="ltr" placeholder="989159350051" />
+        </div>
+        <div class="field">
+          <label for="eitaa">شماره یا آیدی ایتا</label>
+          <input type="text" id="eitaa" class="ltr" placeholder="09159350051" />
+        </div>
+      </div>
+    </div>
+
+    <!-- قیمت سبک‌های کابینت -->
+    <div class="card">
+      <div class="card-title">🪵 قیمت هر متر سبک کابینت (تومان)</div>
+      <div id="stylesList"></div>
+    </div>
+
+    <!-- قیمت صفحات رویه -->
+    <div class="card">
+      <div class="card-title">🪨 اختلاف قیمت هر متر صفحه رویه (تومان)</div>
+      <div id="countertopsList"></div>
+    </div>
+
+    <!-- قیمت یراق‌آلات -->
+    <div class="card">
+      <div class="card-title">🔩 اختلاف قیمت هر متر یراق‌آلات (تومان)</div>
+      <div id="hardwareList"></div>
+    </div>
+
+    <!-- قیمت امکانات اضافه -->
+    <div class="card">
+      <div class="card-title">✨ قیمت امکانات اضافه (تومان)</div>
+      <div id="extrasList"></div>
+    </div>
+
+    <button type="button" class="btn btn-save" id="saveBtn">
+      💾 ذخیره و بروزرسانی روی سایت
+    </button>
+
+    <div class="status" id="statusBox"></div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const STORAGE_KEY = "cabinet_admin_gh_v1";
+
+    let currentData = null;
+
+    function showStatus(msg, type = "info") {
+      const box = $("statusBox");
+      box.className = `status show ${type}`;
+      box.textContent = msg;
+    }
+
+    function autoDetectGitHub() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      let owner = saved.owner || "";
+      let repo = saved.repo || "";
+      const branch = saved.branch || "main";
+      const path = saved.path || "prices.json";
+      const token = saved.token || "";
+
+      if (!owner && location.hostname.endsWith(".github.io")) {
+        owner = location.hostname.replace(".github.io", "");
+        const parts = location.pathname.split("/").filter(Boolean);
+        if (parts.length > 0 && !repo) {
+          repo = parts[0];
+        }
+      }
+
+      $("ghOwner").value = owner;
+      $("ghRepo").value = repo;
+      $("ghBranch").value = branch;
+      $("ghPath").value = path;
+      $("ghToken").value = token;
+
+      if (owner && repo && token) {
+        $("ghBadge").textContent = "متصل ✓";
+        $("ghBadge").style.color = "#4ade80";
+      } else {
+        $("ghDetails").open = true;
+      }
+    }
+
+    function saveGhSettings() {
+      const cfg = {
+        owner: $("ghOwner").value.trim(),
+        repo: $("ghRepo").value.trim(),
+        branch: $("ghBranch").value.trim() || "main",
+        path: $("ghPath").value.trim() || "prices.json",
+        token: $("ghToken").value.trim()
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      if (cfg.owner && cfg.repo && cfg.token) {
+        $("ghBadge").textContent = "متصل ✓";
+        $("ghBadge").style.color = "#4ade80";
+      }
+      return cfg;
+    }
+
+    function renderForm(data) {
+      currentData = JSON.parse(JSON.stringify(data));
+      $("brandName").value = data.brandName || "";
+      $("prepaymentPercent").value = data.prepaymentPercent ?? 40;
+      $("whatsappNumber").value = data.whatsappNumber || "";
+      $("telegram").value = data.telegram || "";
+      $("eitaa").value = data.eitaa || "";
+
+      renderPriceGroup("stylesList", data.styles, "pricePerMeter");
+      renderPriceGroup("countertopsList", data.countertops, "pricePerMeter");
+      renderPriceGroup("hardwareList", data.hardware, "pricePerMeter");
+      renderPriceGroup("extrasList", data.extras, "price");
+    }
+
+    function renderPriceGroup(containerId, items, priceKey) {
+      const container = $(containerId);
+      container.innerHTML = "";
+      items.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "price-row";
+        row.innerHTML = `
+          <div class="price-name">${item.name}</div>
+          <input type="number" class="ltr" data-group="${containerId}" data-idx="${idx}" data-key="${priceKey}" value="${item[priceKey]}" step="100000" />
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function collectData() {
+      const updated = JSON.parse(JSON.stringify(currentData));
+      updated.brandName = $("brandName").value.trim() || "کارگاه کابینت مدرن";
+      updated.prepaymentPercent = Number($("prepaymentPercent").value) || 0;
+      updated.whatsappNumber = $("whatsappNumber").value.trim();
+      updated.telegram = $("telegram").value.trim();
+      updated.eitaa = $("eitaa").value.trim();
+
+      const map = {
+        stylesList: updated.styles,
+        countertopsList: updated.countertops,
+        hardwareList: updated.hardware,
+        extrasList: updated.extras
+      };
+
+      document.querySelectorAll("input[data-group]").forEach((inp) => {
+        const group = map[inp.dataset.group];
+        const idx = Number(inp.dataset.idx);
+        const key = inp.dataset.key;
+        if (group && group[idx]) {
+          group[idx][key] = Number(inp.value) || 0;
+        }
+      });
+
+      return updated;
+    }
+
+    function toBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = "";
+      bytes.forEach((b) => (binary += String.fromCharCode(b)));
+      return btoa(binary);
+    }
+
+    function fromBase64Utf8(b64) {
+      const binary = atob(b64.replace(/\n/g, ""));
+      const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function loadPricesFromLocal() {
+      try {
+        const res = await fetch(`./prices.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error("not found");
+        const data = await res.json();
+        renderForm(data);
+      } catch (e) {
+        showStatus("برای بارگذاری اولیه، تنظیمات گیت‌هاب را وارد کرده و دکمه «بارگذاری قیمت‌های فعلی» را بزنید.", "info");
+      }
+    }
+
+    async function loadFromGitHub() {
+      const cfg = saveGhSettings();
+      if (!cfg.owner || !cfg.repo) {
+        showStatus("لطفاً نام کاربری گیت‌هاب و نام ریپازیتوری را وارد کنید.", "err");
+        return;
+      }
+      showStatus("در حال دریافت قیمت‌های فعلی از گیت‌هاب...", "info");
+      try {
+        const headers = { Accept: "application/vnd.github+json" };
+        if (cfg.token) headers.Authorization = `Bearer ${cfg.token}`;
+        const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path}?ref=${cfg.branch}`;
+        const res = await fetch(url, { headers });
+        if (!res.ok) throw new Error(`خطای گیت‌هاب (${res.status})`);
+        const file = await res.json();
+        const jsonText = fromBase64Utf8(file.content);
+        renderForm(JSON.parse(jsonText));
+        showStatus("قیمت‌های فعلی با موفقیت بارگذاری شد ✓", "ok");
+      } catch (err) {
+        showStatus("خطا در دریافت اطلاعات: " + err.message, "err");
+      }
+    }
+
+    async function saveToGitHub() {
+      const cfg = saveGhSettings();
+      if (!cfg.owner || !cfg.repo || !cfg.token) {
+        $("ghDetails").open = true;
+        showStatus("لطفاً ابتدا نام کاربری، نام ریپازیتوری و توکن گیت‌هاب را در بخش تنظیمات وارد کنید.", "err");
+        return;
+      }
+      if (!currentData) {
+        showStatus("ابتدا قیمت‌های فعلی را بارگذاری کنید.", "err");
+        return;
+      }
+
+      const btn = $("saveBtn");
+      btn.disabled = true;
+      btn.textContent = "در حال ذخیره در گیت‌هاب...";
+      showStatus("در حال ارسال قیمت‌های جدید به گیت‌هاب...", "info");
+
+      try {
+        const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path}`;
+        const headers = {
+          Accept: "application/vnd.github+json",
+          Authorization: `Bearer ${cfg.token}`,
+          "Content-Type": "application/json"
+        };
+
+        // 1) Get current file SHA
+        const getRes = await fetch(`${apiUrl}?ref=${cfg.branch}`, { headers });
+        let sha = undefined;
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha;
+        }
+
+        // 2) Put updated JSON
+        const newData = collectData();
+        const contentStr = JSON.stringify(newData, null, 2) + "\n";
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify({
+            message: "بروزرسانی قیمت‌ها از پنل مدیریت",
+            content: toBase64Utf8(contentStr),
+            branch: cfg.branch,
+            ...(sha ? { sha } : {})
+          })
+        });
+
+        if (!putRes.ok) {
+          const errBody = await putRes.json().catch(() => ({}));
+          throw new Error(errBody.message || `خطای ${putRes.status}`);
+        }
+
+        currentData = newData;
+        showStatus("✅ قیمت‌ها با موفقیت ذخیره شد! ظرف ۳۰ تا ۶۰ ثانیه روی لینک مشتری‌ها اعمال می‌شود.", "ok");
+      } catch (err) {
+        showStatus("❌ خطا در ذخیره: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 ذخیره و بروزرسانی روی سایت";
+      }
+    }
+
+    $("loadFromGhBtn").addEventListener("click", loadFromGitHub);
+    $("saveBtn").addEventListener("click", saveToGitHub);
+
+    autoDetectGitHub();
+    loadPricesFromLocal();
+  </script>
+</body>
+</html>

@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>محاسبه‌گر هوشمند قیمت کابینت</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Vazirmatn", Tahoma, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 14px;
+      line-height: 1.6;
+      /* پس‌زمینه واقعی کابینت آشپزخانه + لایه رنگی گرم */
+      background-color: #1e1b4b;
+      background-image:
+        linear-gradient(135deg, rgba(15, 23, 42, 0.72) 0%, rgba(49, 46, 129, 0.58) 50%, rgba(120, 53, 15, 0.55) 100%),
+        url("https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1600&q=80");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+
+    /* کارت اصلی با عمق سه‌بعدی و شیشه‌ای */
+    .app {
+      width: 100%;
+      max-width: 470px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      border-radius: 28px;
+      padding: 26px 22px 24px;
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.45),
+        0 10px 0 rgba(255, 255, 255, 0.25),
+        inset 0 2px 0 rgba(255, 255, 255, 0.9);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* نوار رنگی بالای کارت */
+    .app::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #f59e0b, #ec4899, #8b5cf6, #06b6d4);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      box-shadow: 0 3px 0 #f59e0b;
+    }
+
+    .header h1 {
+      font-size: 21px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #1e1b4b, #6d28d9, #db2777);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    .dot-1 { background: linear-gradient(135deg, #f97316, #ef4444); }
+    .dot-2 { background: linear-gradient(135deg, #06b6d4, #3b82f6); }
+    .dot-3 { background: linear-gradient(135deg, #a855f7, #ec4899); }
+    .dot-4 { background: linear-gradient(135deg, #10b981, #14b8a6); }
+
+    select,
+    input[type="number"] {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      box-shadow:
+        0 4px 0 #e2e8f0,
+        inset 0 2px 4px rgba(15, 23, 42, 0.03);
+      transition: all 0.15s ease;
+    }
+
+    select:focus,
+    input[type="number"]:focus {
+      border-color: #8b5cf6;
+      box-shadow:
+        0 4px 0 #c4b5fd,
+        0 0 0 4px rgba(139, 92, 246, 0.15);
+    }
+
+    .meter-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .meter-input {
+      text-align: center;
+      font-size: 18px !important;
+      font-weight: 800 !important;
+      color: #1e1b4b !important;
+    }
+
+    /* دکمه‌های سه‌بعدی + و - */
+    .btn-3d {
+      border: none;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      user-select: none;
+    }
+
+    .btn-3d:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-3d:active {
+      transform: translateY(4px);
+    }
+
+    .meter-btn {
+      width: 50px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      color: #fff;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .meter-minus {
+      background: linear-gradient(180deg, #fb7185, #e11d48);
+      box-shadow: 0 5px 0 #9f1239, 0 8px 16px rgba(225, 29, 72, 0.3);
+    }
+    .meter-minus:active {
+      box-shadow: 0 1px 0 #9f1239, 0 2px 6px rgba(225, 29, 72, 0.25);
+    }
+
+    .meter-plus {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      box-shadow: 0 5px 0 #075985, 0 8px 16px rgba(2, 132, 199, 0.3);
+    }
+    .meter-plus:active {
+      box-shadow: 0 1px 0 #075985, 0 2px 6px rgba(2, 132, 199, 0.25);
+    }
+
+    /* امکانات اضافه جمع‌شونده */
+    details.extras {
+      margin-top: 8px;
+      margin-bottom: 18px;
+      border: 2px solid #fde68a;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      padding: 10px 14px;
+      box-shadow: 0 4px 0 #fcd34d;
+    }
+
+    details.extras summary {
+      font-size: 13px;
+      font-weight: 800;
+      color: #92400e;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.extras summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.extras summary::after {
+      content: "+";
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: #f59e0b;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      box-shadow: 0 2px 0 #b45309;
+    }
+
+    details.extras[open] summary::after {
+      content: "−";
+    }
+
+    .extras-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .extra-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: #451a03;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.75);
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+
+    .extra-item span {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .extra-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #d97706;
+      cursor: pointer;
+    }
+
+    .extra-price {
+      color: #b45309;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* باکس سه‌بعدی نتیجه قیمت */
+    .result-box {
+      background: linear-gradient(135deg, #312e81 0%, #6d28d9 52%, #db2777 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 18px 16px;
+      text-align: center;
+      margin-bottom: 16px;
+      box-shadow:
+        0 7px 0 #1e1b4b,
+        0 16px 30px rgba(109, 40, 217, 0.35),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-box::after {
+      content: "";
+      position: absolute;
+      top: -40%;
+      left: -20%;
+      width: 140%;
+      height: 70%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent);
+      transform: rotate(-6deg);
+      pointer-events: none;
+    }
+
+    .result-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #e0e7ff;
+      margin-bottom: 2px;
+    }
+
+    .result-total {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      text-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+    }
+
+    .result-unit {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fde68a;
+      margin-right: 4px;
+    }
+
+    .result-sub {
+      margin-top: 6px;
+      display: inline-block;
+      background: rgba(15, 23, 42, 0.28);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fef3c7;
+    }
+
+    /* دکمه سه‌بعدی واتساپ */
+    .btn-whatsapp {
+      width: 100%;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #22c55e, #16a34a);
+      color: #fff;
+      font-size: 15px;
+      box-shadow:
+        0 6px 0 #15803d,
+        0 14px 24px rgba(22, 163, 74, 0.38),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      margin-bottom: 14px;
+    }
+
+    .btn-whatsapp:active {
+      box-shadow:
+        0 2px 0 #15803d,
+        0 4px 10px rgba(22, 163, 74, 0.3);
+    }
+
+    .messengers-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-telegram {
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: #fff;
+      font-size: 0.92rem;
+      box-shadow:
+        0 5px 0 #0369a1,
+        0 10px 18px rgba(2, 132, 199, 0.32),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-telegram:active {
+      box-shadow:
+        0 2px 0 #0369a1,
+        0 4px 10px rgba(2, 132, 199, 0.28);
+    }
+
+    .btn-eitaa {
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #fb923c, #ea580c);
+      color: #fff;
+      font-size: 0.92rem;
+      box-shadow:
+        0 5px 0 #c2410c,
+        0 10px 18px rgba(234, 88, 12, 0.32),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-eitaa:active {
+      box-shadow:
+        0 2px 0 #c2410c,
+        0 4px 10px rgba(234, 88, 12, 0.28);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.94);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      z-index: 9999;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* دکمه‌های سه‌بعدی رنگی فرعی */
+    .secondary-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-amber {
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #fbbf24, #f59e0b);
+      color: #451a03;
+      font-size: 13px;
+      box-shadow:
+        0 5px 0 #b45309,
+        0 8px 16px rgba(245, 158, 11, 0.3),
+        inset 0 2px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-amber:active {
+      box-shadow: 0 1px 0 #b45309;
+    }
+
+    .btn-violet {
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #8b5cf6, #6d28d9);
+      color: #ffffff;
+      font-size: 13px;
+      box-shadow:
+        0 5px 0 #4c1d95,
+        0 8px 16px rgba(109, 40, 217, 0.3),
+        inset 0 2px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-violet:active {
+      box-shadow: 0 1px 0 #4c1d95;
+    }
+
+    /* مودال ریز قیمت */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), 0 8px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+    }
+
+    .modal-head h2 {
+      font-size: 16px;
+      font-weight: 900;
+      color: #1e1b4b;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: none;
+      background: #f1f5f9;
+      font-size: 20px;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .breakdown-row:last-child {
+      border-bottom: none;
+      font-weight: 900;
+      font-size: 15px;
+      color: #6d28d9;
+      padding-top: 12px;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-print {
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: #fff;
+      font-size: 13px;
+      box-shadow: 0 4px 0 #075985;
+    }
+    .btn-print:active { box-shadow: 0 1px 0 #075985; }
+
+    .btn-close-modal {
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #e2e8f0, #cbd5e1);
+      color: #1e293b;
+      font-size: 13px;
+      box-shadow: 0 4px 0 #94a3b8;
+    }
+    .btn-close-modal:active { box-shadow: 0 1px 0 #94a3b8; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .app { display: none; }
+      .modal-backdrop { position: static; display: block !important; background: none; padding: 0; }
+      .modal { box-shadow: none; max-width: 100%; }
+      .close-btn, .modal-actions { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand-badge" id="brandName"></div>
+      <h1>محاسبه سریع قیمت کابینت</h1>
+    </header>
+
+    <div class="field">
+      <label for="styleSelect"><span class="dot dot-1"></span>سبک کابینت</label>
+      <select id="styleSelect"></select>
+    </div>
+
+    <div class="field">
+      <label for="meterInput"><span class="dot dot-2"></span>متراژ تقریبی (متر)</label>
+      <div class="meter-wrap">
+        <button type="button" class="btn-3d meter-btn meter-minus" id="meterMinus" aria-label="کاهش متراژ">−</button>
+        <input type="number" id="meterInput" class="meter-input" value="8" min="1" max="50" step="0.5" />
+        <button type="button" class="btn-3d meter-btn meter-plus" id="meterPlus" aria-label="افزایش متراژ">+</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="counterSelect"><span class="dot dot-3"></span>صفحه رویه</label>
+      <select id="counterSelect"></select>
+    </div>
+
+    <div class="field">
+      <label for="hardwareSelect"><span class="dot dot-4"></span>یراق‌آلات</label>
+      <select id="hardwareSelect"></select>
+    </div>
+
+    <details class="extras">
+      <summary>امکانات اضافه (اختیاری)</summary>
+      <div class="extras-list" id="extrasList"></div>
+    </details>
+
+    <section class="result-box" aria-live="polite">
+      <div class="result-label">برآورد تقریبی کل پروژه</div>
+      <div class="result-total">
+        <span id="totalPrice">0</span>
+        <span class="result-unit">تومان</span>
+      </div>
+      <div class="result-sub" id="resultSub"></div>
+    </section>
+
+    <button type="button" class="btn-3d btn-whatsapp" id="whatsappBtn">
+      ارسال در واتساپ و دریافت قیمت دقیق
+    </button>
+
+    <div class="messengers-grid">
+      <button type="button" class="btn-3d btn-telegram" id="telegramBtn">ارسال در تلگرام</button>
+      <button type="button" class="btn-3d btn-eitaa" id="eitaaBtn">ارسال در ایتا</button>
+    </div>
+
+    <div class="secondary-actions">
+      <button type="button" class="btn-3d btn-amber" id="openBreakdownBtn">مشاهده ریزِ قیمت</button>
+      <button type="button" class="btn-3d btn-violet" id="copyBtn">کپی خلاصه سفارش</button>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- مودال ریز قیمت -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>ریزِ برآورد قیمت</h2>
+        <button type="button" class="close-btn" id="closeModalBtn">&times;</button>
+      </div>
+      <div id="breakdownContent"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-3d btn-print" onclick="window.print()">چاپ / ذخیره PDF</button>
+        <button type="button" class="btn-3d btn-close-modal" id="closeModalBtn2">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // تنظیمات پیش‌فرض (در حالت آنلاین از prices.json خوانده می‌شود)
+    // ==========================================
+    const DEFAULT_CONFIG = {
+      brandName: "کارگاه کابینت مدرن",
+      whatsappNumber: "989159350051",
+      telegram: "989159350051",
+      eitaa: "09159350051",
+      prepaymentPercent: 40,
+
+      styles: [
+        { id: "mdf", name: "ام‌دی‌اف ساده", pricePerMeter: 7500000 },
+        { id: "highgloss", name: "هایگلاس ترک", pricePerMeter: 9800000 },
+        { id: "membrane", name: "ممبران (وکیوم)", pricePerMeter: 11500000 },
+        { id: "neoclassic", name: "نئوکلاسیک رنگ پلی‌اورتان", pricePerMeter: 14500000 },
+        { id: "enzo", name: "انزو پولیشی", pricePerMeter: 18000000 }
+      ],
+
+      countertops: [
+        { id: "hpl", name: "صفحه شرکتی HPL (استاندارد)", pricePerMeter: 0 },
+        { id: "corian", name: "کورین", pricePerMeter: 3500000 },
+        { id: "quartz", name: "کوارتز", pricePerMeter: 5200000 },
+        { id: "spl", name: "اس‌پی‌ال (SPL)", pricePerMeter: 6000000 }
+      ],
+
+      hardware: [
+        { id: "standard", name: "استاندارد (آرام‌بند)", pricePerMeter: 0 },
+        { id: "turkish", name: "درجه یک ترک", pricePerMeter: 1200000 },
+        { id: "blum", name: "لوکس (بلوم / هتیچ)", pricePerMeter: 2800000 }
+      ],
+
+      extras: [
+        { id: "island", name: "جزیره وسط آشپزخانه", price: 14000000 },
+        { id: "lighting", name: "لاین نوری زیرکابینتی", price: 3500000 },
+        { id: "supermarket", name: "سوپرمارکت ریلی", price: 4800000 }
+      ]
+    };
+
+    let CONFIG = DEFAULT_CONFIG;
+
+    // ==========================================
+    // منطق محاسبه (نیازی به ویرایش ندارد)
+    // ==========================================
+    const $ = (id) => document.getElementById(id);
+    const fmt = (num) => Math.round(num).toLocaleString("fa-IR");
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 3500);
+    }
+
+    async function loadConfigAndInit() {
+      try {
+        const res = await fetch(`./prices.json?t=${Date.now()}`);
+        if (res.ok) {
+          CONFIG = await res.json();
+        }
+      } catch (e) {
+        // در حالت باز کردن مستقیم فایل روی سیستم از DEFAULT_CONFIG استفاده می‌شود
+      }
+      init();
+    }
+
+    function init() {
+      $("brandName").textContent = CONFIG.brandName;
+
+      CONFIG.styles.forEach((item) => {
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        opt.textContent = `${item.name} — متری ${fmt(item.pricePerMeter)} ت`;
+        $("styleSelect").appendChild(opt);
+      });
+
+      CONFIG.countertops.forEach((item) => {
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        opt.textContent =
+          item.pricePerMeter > 0
+            ? `${item.name} (+${fmt(item.pricePerMeter)} ت/متر)`
+            : item.name;
+        $("counterSelect").appendChild(opt);
+      });
+
+      CONFIG.hardware.forEach((item) => {
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        opt.textContent =
+          item.pricePerMeter > 0
+            ? `${item.name} (+${fmt(item.pricePerMeter)} ت/متر)`
+            : item.name;
+        $("hardwareSelect").appendChild(opt);
+      });
+
+      CONFIG.extras.forEach((item) => {
+        const label = document.createElement("label");
+        label.className = "extra-item";
+        label.innerHTML = `
+          <span>
+            <input type="checkbox" value="${item.id}" class="extra-cb" />
+            ${item.name}
+          </span>
+          <span class="extra-price">+${fmt(item.price)} ت</span>
+        `;
+        $("extrasList").appendChild(label);
+      });
+
+      ["styleSelect", "counterSelect", "hardwareSelect", "meterInput"].forEach((id) => {
+        $(id).addEventListener("input", calculate);
+        $(id).addEventListener("change", calculate);
+      });
+
+      document.querySelectorAll(".extra-cb").forEach((cb) => {
+        cb.addEventListener("change", calculate);
+      });
+
+      $("meterMinus").addEventListener("click", () => {
+        const val = parseFloat($("meterInput").value) || 1;
+        $("meterInput").value = Math.max(1, val - 1);
+        calculate();
+      });
+
+      $("meterPlus").addEventListener("click", () => {
+        const val = parseFloat($("meterInput").value) || 1;
+        $("meterInput").value = Math.min(50, val + 1);
+        calculate();
+      });
+
+      $("whatsappBtn").addEventListener("click", sendToWhatsApp);
+      $("telegramBtn").addEventListener("click", sendToTelegram);
+      $("eitaaBtn").addEventListener("click", sendToEitaa);
+      $("copyBtn").addEventListener("click", copySummary);
+      $("openBreakdownBtn").addEventListener("click", openModal);
+      $("closeModalBtn").addEventListener("click", closeModal);
+      $("closeModalBtn2").addEventListener("click", closeModal);
+      $("modalBackdrop").addEventListener("click", (e) => {
+        if (e.target === $("modalBackdrop")) closeModal();
+      });
+
+      calculate();
+    }
+
+    function getState() {
+      const meters = Math.max(0.5, parseFloat($("meterInput").value) || 0);
+      const style = CONFIG.styles.find((s) => s.id === $("styleSelect").value);
+      const counter = CONFIG.countertops.find((c) => c.id === $("counterSelect").value);
+      const hardware = CONFIG.hardware.find((h) => h.id === $("hardwareSelect").value);
+
+      const selectedExtras = [];
+      document.querySelectorAll(".extra-cb:checked").forEach((cb) => {
+        const found = CONFIG.extras.find((e) => e.id === cb.value);
+        if (found) selectedExtras.push(found);
+      });
+
+      const styleTotal = style.pricePerMeter * meters;
+      const counterTotal = counter.pricePerMeter * meters;
+      const hardwareTotal = hardware.pricePerMeter * meters;
+      const extrasTotal = selectedExtras.reduce((sum, e) => sum + e.price, 0);
+      const grandTotal = styleTotal + counterTotal + hardwareTotal + extrasTotal;
+      const prepayment = (grandTotal * CONFIG.prepaymentPercent) / 100;
+
+      return {
+        meters, style, counter, hardware, selectedExtras,
+        styleTotal, counterTotal, hardwareTotal, extrasTotal, grandTotal, prepayment
+      };
+    }
+
+    function calculate() {
+      const s = getState();
+      $("totalPrice").textContent = fmt(s.grandTotal);
+      $("resultSub").textContent = `پیش‌پرداخت تقریبی (${CONFIG.prepaymentPercent}%): ${fmt(s.prepayment)} تومان`;
+    }
+
+    function buildSummaryText() {
+      const s = getState();
+      const extrasText =
+        s.selectedExtras.length > 0
+          ? s.selectedExtras.map((e) => e.name).join("، ")
+          : "ندارد";
+
+      return [
+        `سلام، استعلام قیمت کابینت از ${CONFIG.brandName}:`,
+        `• سبک: ${s.style.name}`,
+        `• متراژ: ${s.meters} متر`,
+        `• صفحه رویه: ${s.counter.name}`,
+        `• یراق‌آلات: ${s.hardware.name}`,
+        `• امکانات اضافه: ${extrasText}`,
+        `• برآورد کل: ${fmt(s.grandTotal)} تومان`
+      ].join("\n");
+    }
+
+    function normalizeIranPhone(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (digits.startsWith("09")) return "98" + digits.slice(1);
+      if (digits.startsWith("98")) return digits;
+      return digits;
+    }
+
+    function sendToWhatsApp() {
+      const phone = normalizeIranPhone(CONFIG.whatsappNumber);
+      const text = encodeURIComponent(buildSummaryText());
+      window.open(`https://wa.me/${phone}?text=${text}`, "_blank");
+    }
+
+    function sendToTelegram() {
+      const raw = String(CONFIG.telegram || "").trim();
+      const text = encodeURIComponent(buildSummaryText());
+      if (/^[a-zA-Z@]/.test(raw)) {
+        const user = raw.replace(/^@/, "");
+        window.open(`https://t.me/${user}?text=${text}`, "_blank");
+      } else {
+        const phone = normalizeIranPhone(raw);
+        window.open(`https://t.me/+${phone}?text=${text}`, "_blank");
+      }
+    }
+
+    function sendToEitaa() {
+      const raw = String(CONFIG.eitaa || "").trim();
+      const summary = buildSummaryText();
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(summary).catch(() => {});
+      }
+      if (/^[a-zA-Z@]/.test(raw)) {
+        const user = raw.replace(/^@/, "");
+        showToast("متن سفارش کپی شد؛ در ایتا جای‌گذاری (Paste) کنید ✓");
+        window.open(`https://eitaa.com/${user}`, "_blank");
+      } else {
+        showToast(`متن سفارش کپی شد ✓ در ایتا برای شماره ${raw} ارسال کنید`);
+        window.open("https://web.eitaa.com/", "_blank");
+      }
+    }
+
+    function copySummary() {
+      navigator.clipboard.writeText(buildSummaryText()).then(() => {
+        const btn = $("copyBtn");
+        const old = btn.textContent;
+        btn.textContent = "کپی شد ✓";
+        setTimeout(() => (btn.textContent = old), 1800);
+      });
+    }
+
+    function openModal() {
+      const s = getState();
+      let html = `
+        <div class="breakdown-row">
+          <span>${s.style.name} (${s.meters} متر)</span>
+          <span>${fmt(s.styleTotal)} ت</span>
+        </div>
+      `;
+      if (s.counterTotal > 0) {
+        html += `
+          <div class="breakdown-row">
+            <span>صفحه ${s.counter.name}</span>
+            <span>${fmt(s.counterTotal)} ت</span>
+          </div>
+        `;
+      }
+      if (s.hardwareTotal > 0) {
+        html += `
+          <div class="breakdown-row">
+            <span>یراق‌آلات ${s.hardware.name}</span>
+            <span>${fmt(s.hardwareTotal)} ت</span>
+          </div>
+        `;
+      }
+      s.selectedExtras.forEach((e) => {
+        html += `
+          <div class="breakdown-row">
+            <span>${e.name}</span>
+            <span>${fmt(e.price)} ت</span>
+          </div>
+        `;
+      });
+      html += `
+        <div class="breakdown-row">
+          <span>جمع کل تقریبی</span>
+          <span>${fmt(s.grandTotal)} تومان</span>
+        </div>
+      `;
+      $("breakdownContent").innerHTML = html;
+      $("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      $("modalBackdrop").classList.remove("open");
+    }
+
+    loadConfigAndInit();
+  </script>
+</body>
+</html>
