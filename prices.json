@@ -1,0 +1,90 @@
+{
+  "brandName": "کارگاه کابینت مدرن",
+  "whatsappNumber": "989159350051",
+  "telegram": "989159350051",
+  "eitaa": "09159350051",
+  "prepaymentPercent": 40,
+  "styles": [
+    {
+      "id": "mdf",
+      "name": "ام‌دی‌اف ساده",
+      "pricePerMeter": 7500000
+    },
+    {
+      "id": "highgloss",
+      "name": "هایگلاس ترک",
+      "pricePerMeter": 9800000
+    },
+    {
+      "id": "membrane",
+      "name": "ممبران (وکیوم)",
+      "pricePerMeter": 11500000
+    },
+    {
+      "id": "neoclassic",
+      "name": "نئوکلاسیک رنگ پلی‌اورتان",
+      "pricePerMeter": 14500000
+    },
+    {
+      "id": "enzo",
+      "name": "انزو پولیشی",
+      "pricePerMeter": 18000000
+    }
+  ],
+  "countertops": [
+    {
+      "id": "hpl",
+      "name": "صفحه شرکتی HPL (استاندارد)",
+      "pricePerMeter": 0
+    },
+    {
+      "id": "corian",
+      "name": "کورین",
+      "pricePerMeter": 3500000
+    },
+    {
+      "id": "quartz",
+      "name": "کوارتز",
+      "pricePerMeter": 5200000
+    },
+    {
+      "id": "spl",
+      "name": "اس‌پی‌ال (SPL)",
+      "pricePerMeter": 6000000
+    }
+  ],
+  "hardware": [
+    {
+      "id": "standard",
+      "name": "استاندارد (آرام‌بند)",
+      "pricePerMeter": 0
+    },
+    {
+      "id": "turkish",
+      "name": "درجه یک ترک",
+      "pricePerMeter": 1200000
+    },
+    {
+      "id": "blum",
+      "name": "لوکس (بلوم / هتیچ)",
+      "pricePerMeter": 2800000
+    }
+  ],
+  "extras": [
+    {
+      "id": "island",
+      "name": "جزیره وسط آشپزخانه",
+      "price": 14000000
+    },
+    {
+      "id": "lighting",
+      "name": "لاین نوری زیرکابینتی",
+      "price": 3500000
+    },
+    {
+      "id": "supermarket",
+      "name": "سوپرمارکت ریلی",
+      "price": 4800000
+    }
+  ]
+}
