@@ -713,14 +713,44 @@
       t._timer = setTimeout(() => t.classList.remove("show"), 3500);
     }
 
+    // تنظیمات اتصال به Supabase
+    const SUPABASE_URL = "https://rpdbcskhnucnqqguadel.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_1DfT7xCsKCJumio8fmUscQ_aDEtew3i";
+
     async function loadConfigAndInit() {
-      try {
-        const res = await fetch(`./prices.json?t=${Date.now()}`);
-        if (res.ok) {
-          CONFIG = await res.json();
+      const listSlug = new URLSearchParams(location.search).get("list") || "default";
+      let loaded = false;
+
+      if (SUPABASE_KEY && SUPABASE_KEY !== "PASTE_YOUR_PUBLISHABLE_KEY_HERE") {
+        try {
+          const url = `${SUPABASE_URL}/rest/v1/price_lists?slug=eq.${encodeURIComponent(listSlug)}&select=data`;
+          const res = await fetch(url, {
+            headers: {
+              apikey: SUPABASE_KEY,
+              Authorization: `Bearer ${SUPABASE_KEY}`
+            }
+          });
+          if (res.ok) {
+            const rows = await res.json();
+            if (Array.isArray(rows) && rows.length > 0 && rows[0].data) {
+              CONFIG = rows[0].data;
+              loaded = true;
+            }
+          }
+        } catch (e) {
+          // در صورت خطای شبکه، از فایل محلی یا پیش‌فرض استفاده می‌شود
         }
-      } catch (e) {
-        // در حالت باز کردن مستقیم فایل روی سیستم از DEFAULT_CONFIG استفاده می‌شود
+      }
+
+      if (!loaded) {
+        try {
+          const res = await fetch(`./prices.json?t=${Date.now()}`);
+          if (res.ok) {
+            CONFIG = await res.json();
+          }
+        } catch (e) {
+          // در حالت باز کردن مستقیم فایل روی سیستم از DEFAULT_CONFIG استفاده می‌شود
+        }
       }
       init();
     }
