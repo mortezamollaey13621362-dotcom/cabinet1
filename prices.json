@@ -8,17 +8,17 @@
     {
       "id": "mdf",
       "name": "ام‌دی‌اف ساده",
-      "pricePerMeter": 7500000
+      "pricePerMeter": 2
     },
     {
       "id": "highgloss",
       "name": "هایگلاس ترک",
-      "pricePerMeter": 9800000
+      "pricePerMeter": 2
     },
     {
       "id": "membrane",
       "name": "ممبران (وکیوم)",
-      "pricePerMeter": 11500000
+      "pricePerMeter": 2
     },
     {
       "id": "neoclassic",
